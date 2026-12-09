@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --jcb-yellow: #ffc928;
+  --jcb-orange: #ff8a00;
+  --jcb-deep-brown: #50301f;
+  --jcb-wood-brown: #754326;
+  --jcb-sky-blue: #39a9f5;
+  --jcb-grass-green: #64b947;
+  --jcb-cream: #fff0c5;
+  --jcb-outline: #241a16;
+}
+
 @layer base {
   html,
   body,
@@ -11,19 +22,30 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #12161f;
-    color: #f8fafc;
+    background-color: #50301f;
+    color: #fff0c5;
     image-rendering: pixelated;
   }
 }
 
+/* Vibrant Construction Hazard & Pixel Textures */
 .hazard-stripe {
   background: repeating-linear-gradient(
     -45deg,
-    #facc15,
-    #facc15 10px,
-    #12161f 10px,
-    #12161f 20px
+    #ffc928,
+    #ffc928 10px,
+    #241a16 10px,
+    #241a16 20px
+  );
+}
+
+.hazard-orange-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ff8a00,
+    #ff8a00 10px,
+    #50301f 10px,
+    #50301f 20px
   );
 }
 
@@ -32,78 +54,248 @@
     -45deg,
     #ef4444,
     #ef4444 10px,
-    #f8fafc 10px,
-    #f8fafc 20px
+    #fff0c5 10px,
+    #fff0c5 20px
   );
 }
 
+/* Warm Wooden Plank Wall Pattern */
+.wood-wall-bg {
+  background-color: #5a3420;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(36, 26, 22, 0.24) 0px,
+      rgba(36, 26, 22, 0.24) 3px,
+      transparent 3px,
+      transparent 72px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 210, 140, 0.04) 0px,
+      rgba(255, 210, 140, 0.04) 6px,
+      rgba(0, 0, 0, 0.06) 6px,
+      rgba(0, 0, 0, 0.06) 12px
+    );
+}
+
+/* Sunny Retro Workshop Backdrop for Inner Screens */
+.arcade-workshop-bg {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 201, 40, 0.22), transparent 40%),
+    radial-gradient(circle at 86% 14%, rgba(57, 169, 245, 0.24), transparent 42%),
+    linear-gradient(180deg, #39a9f5 0%, #7ad0ff 28%, #64b947 28%, #539e38 35%, #5c3621 35%, #462818 100%);
+}
+
+/* Subtle Wood Texture */
+.wood-plank-surface {
+  background-color: #6b3d23;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 240, 197, 0.04) 0px,
+      rgba(255, 240, 197, 0.04) 4px,
+      rgba(36, 26, 22, 0.09) 4px,
+      rgba(36, 26, 22, 0.09) 8px
+    );
+}
+
+/* Chunky Arcade Wood & Brass Panels (Replaces Dull Dark Panels) */
 .pixel-panel {
-  background: rgba(18, 22, 31, 0.92);
-  border: 3px solid #39445a;
+  background: linear-gradient(180deg, #754326 0%, #58331e 100%);
+  border: 3px solid #241a16;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
-    4px 4px 0 #07090d;
+    inset 0 3px 0 rgba(255, 240, 197, 0.24),
+    inset 0 -4px 0 rgba(36, 26, 22, 0.45),
+    0 5px 0 #241a16;
+  color: #fff0c5;
 }
 
 .pixel-panel-gold {
-  background: rgba(18, 22, 31, 0.94);
-  border: 3px solid #facc15;
+  background: linear-gradient(180deg, #7f4928 0%, #54301c 100%);
+  border: 4px solid #241a16;
+  outline: 3px solid #ffc928;
+  outline-offset: -7px;
   box-shadow:
-    inset 0 2px 0 rgba(250, 204, 21, 0.2),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.5),
-    5px 5px 0 #07090d;
+    inset 0 4px 0 rgba(255, 201, 40, 0.35),
+    inset 0 -5px 0 rgba(36, 26, 22, 0.55),
+    0 6px 0 #241a16;
+  color: #fff0c5;
 }
 
+.cream-panel {
+  background: linear-gradient(180deg, #fff5d6 0%, #f5dfab 100%);
+  border: 3px solid #241a16;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -4px 0 rgba(181, 130, 62, 0.35),
+    0 4px 0 #241a16;
+  color: #241a16;
+}
+
+.wood-inset {
+  background: #3e2315;
+  border: 2px solid #241a16;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 240, 197, 0.14);
+}
+
+/* Chunky Physical Arcade Buttons */
 .pixel-btn {
   position: relative;
-  border: 3px solid #090b10;
+  border: 3px solid #241a16;
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.35),
-    0 4px 0 #090b10;
-  transition: transform 80ms ease, filter 120ms ease, box-shadow 80ms ease;
+    inset 0 3px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -4px 0 rgba(36, 26, 22, 0.36),
+    0 5px 0 #241a16;
+  transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 120ms ease, box-shadow 90ms ease;
 }
 
 .pixel-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -4px 0 rgba(36, 26, 22, 0.36),
+    0 7px 0 #241a16;
 }
 
 .pixel-btn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow:
-    inset 0 2px 0 rgba(0, 0, 0, 0.25),
-    0 1px 0 #090b10;
+    inset 0 2px 0 rgba(36, 26, 22, 0.3),
+    0 2px 0 #241a16;
 }
 
 .pixel-title-shadow {
   text-shadow:
-    0 4px 0 #090b10,
-    4px 0 0 #090b10,
-    -3px 0 0 #090b10,
-    0 -3px 0 #090b10,
-    4px 6px 0 #090b10;
+    0 4px 0 #241a16,
+    3px 0 0 #241a16,
+    -3px 0 0 #241a16,
+    0 -2px 0 #241a16,
+    4px 6px 0 #241a16;
 }
 
+.pixel-title-sm-shadow {
+  text-shadow:
+    0 2px 0 #241a16,
+    2px 0 0 #241a16,
+    -2px 0 0 #241a16,
+    0 -1px 0 #241a16;
+}
+
+/* Subtle CRT Scanlines & Warm Screen Curvature Highlight */
 .crt-scanlines {
   background: repeating-linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.14) 3px,
-    rgba(0, 0, 0, 0.14) 4px
+    rgba(36, 26, 22, 0.1) 3px,
+    rgba(36, 26, 22, 0.1) 4px
   );
   pointer-events: none;
 }
 
 .crt-vignette {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 0) 58%,
-    rgba(4, 6, 10, 0.55) 100%
-  );
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(255, 255, 255, 0.04) 55%,
+      rgba(36, 26, 22, 0.28) 100%
+    );
+  box-shadow: inset 0 0 28px rgba(36, 26, 22, 0.35);
   pointer-events: none;
+}
+
+/* Arcade Animations */
+@keyframes crtPowerOn {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.06) scaleX(0.45);
+    filter: brightness(2.2);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleY(0.95) scaleX(1.02);
+    filter: brightness(1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-crt-on {
+  animation: crtPowerOn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes screenSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-screen-in {
+  animation: screenSlideIn 0.24s ease-out both;
+}
+
+@keyframes lampGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgba(255, 195, 40, 0.72));
+    opacity: 0.94;
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 138, 0, 0.95));
+    opacity: 1;
+  }
+}
+
+.animate-lamp-glow {
+  animation: lampGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 3.4s ease-in-out infinite;
+}
+
+@keyframes playCtaPulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -4px 0 rgba(184, 101, 0, 0.55),
+      0 5px 0 #241a16,
+      0 0 0 0 rgba(255, 201, 40, 0.55);
+  }
+  50% {
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -4px 0 rgba(184, 101, 0, 0.55),
+      0 5px 0 #241a16,
+      0 0 18px 4px rgba(255, 201, 40, 0.65);
+  }
+}
+
+.animate-play-cta {
+  animation: playCtaPulse 2s ease-in-out infinite;
 }
 
 @keyframes floatScore {
@@ -113,7 +305,7 @@
   }
   20% {
     opacity: 1;
-    transform: translate(-50%, -6px) scale(1.05);
+    transform: translate(-50%, -6px) scale(1.06);
   }
   100% {
     opacity: 0;
@@ -125,16 +317,96 @@
   animation: floatScore 1.25s ease-out forwards;
 }
 
-/* Custom retro scrollbar */
+@keyframes starPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-24deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.22) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-star-pop {
+  animation: starPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(440px) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+.animate-confetti {
+  animation: confettiFall var(--fall-duration, 2.6s) linear var(--fall-delay, 0s) infinite;
+}
+
+@keyframes handPinchLoop {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(3px) scale(0.92);
+  }
+}
+
+.animate-hand-demo {
+  animation: handPinchLoop 1.6s ease-in-out infinite;
+}
+
+/* Custom Range Slider in Construction Yellow & Wood Brown */
+input[type='range'].arcade-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  background: #3e2315;
+  border: 2px solid #241a16;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+input[type='range'].arcade-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 22px;
+  background: linear-gradient(180deg, #ffe26a 0%, #ffc928 55%, #ff8a00 100%);
+  border: 2px solid #241a16;
+  box-shadow: 0 2px 0 #241a16;
+  cursor: pointer;
+}
+
+input[type='range'].arcade-slider::-moz-range-thumb {
+  width: 20px;
+  height: 22px;
+  background: linear-gradient(180deg, #ffe26a 0%, #ffc928 55%, #ff8a00 100%);
+  border: 2px solid #241a16;
+  border-radius: 0;
+  box-shadow: 0 2px 0 #241a16;
+  cursor: pointer;
+}
+
+/* Custom Retro Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 ::-webkit-scrollbar-track {
-  background: #12161f;
-  border-left: 2px solid #2a3346;
+  background: #3e2315;
+  border-left: 2px solid #241a16;
 }
 ::-webkit-scrollbar-thumb {
-  background: #facc15;
-  border: 2px solid #12161f;
+  background: linear-gradient(180deg, #ffc928, #ff8a00);
+  border: 2px solid #241a16;
 }

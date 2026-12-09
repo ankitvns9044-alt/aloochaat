@@ -1,10 +1,12 @@
-import React, { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { liveControlBuffer } from '../../store/controlStore';
+import { soundEngine } from '../../audio/SoundEngine';
+import { liveControlBuffer, useControlStore } from '../../store/controlStore';
 import { useGameStore } from '../../store/gameStore';
 import { GAME_STATES } from '../gameplay/GameConstants';
 import { DiggingSystem } from '../mechanics/DiggingSystem';
+import { soilVoxelSystem } from '../mechanics/SoilVoxelSystem';
 import { Boom } from './Boom';
 import { Bucket } from './Bucket';
 import { Dipper } from './Dipper';
@@ -23,39 +25,57 @@ export function Excavator({ previewMode = false }) {
   const controllerRef = useRef(new ExcavatorController());
   const diggingSystemRef = useRef(new DiggingSystem());
 
-  const bucketLoad = useGameStore((s) => s.bucketLoad);
+  const bucketFill = useGameStore((s) => s.bucketFill);
+  const missionRunId = useGameStore((s) => s.missionRunId);
+  const mission = useGameStore((s) => s.mission);
+  const gameState = useGameStore((s) => s.gameState);
+
+  // Reset controller, digging state, and soil voxel pit whenever a new mission run begins
+  useEffect(() => {
+    if (previewMode) return;
+    controllerRef.current.reset();
+    diggingSystemRef.current.reset();
+    liveControlBuffer.keyboard.bucketClosed = false;
+    useControlStore.getState().setKeyboardBucketClosed(false);
+    soilVoxelSystem.reset(mission.gridConfig);
+    useGameStore.getState().setSoilRemainingRatio(soilVoxelSystem.getRemainingRatio());
+  }, [missionRunId, mission.gridConfig, previewMode]);
 
   useFrame((state, delta) => {
     if (previewMode) {
-      // Gentle showcase animation on Home Screen
       const t = state.clock.elapsedTime;
-      if (turretRef.current) turretRef.current.rotation.y = Math.sin(t * 0.45) * 0.45;
-      if (boomRef.current) boomRef.current.rotation.x = -0.25 + Math.sin(t * 0.7) * 0.12;
+      if (turretRef.current) turretRef.current.rotation.y = Math.sin(t * 0.45) * 0.55;
+      if (boomRef.current) boomRef.current.rotation.x = -0.22 + Math.sin(t * 0.7) * 0.14;
       if (dipperRef.current) dipperRef.current.rotation.x = -0.3 + Math.cos(t * 0.7) * 0.12;
       if (bucketRef.current) bucketRef.current.rotation.x = Math.sin(t * 1.1) * 0.35;
       return;
     }
 
-    const gameState = useGameStore.getState().gameState;
-    const isPlaying = gameState === GAME_STATES.PLAYING;
+    const store = useGameStore.getState();
+    const isPlaying = store.gameState === GAME_STATES.PLAYING;
 
-    // Tick mission timer while playing
     if (isPlaying) {
-      useGameStore.getState().tickTimer(delta);
+      store.tickTimer(delta);
     }
 
-    // Update mechanical controller from high-frequency CV buffer
-    const joints = controllerRef.current.update(liveControlBuffer, delta, isPlaying);
+    const joints = controllerRef.current.update(liveControlBuffer, delta, isPlaying, {
+      controlMode: store.controlMode,
+      obstacles: store.mission?.obstacles || [],
+      onObstacleHit: (label) => store.recordObstacleHit(label),
+    });
+
+    if (isPlaying && joints.motionIntensity > 0.25) {
+      soundEngine.playMovePulse(joints.motionIntensity);
+    }
 
     if (turretRef.current) turretRef.current.rotation.y = joints.turretYaw;
     if (boomRef.current) boomRef.current.rotation.x = joints.boomPitch;
     if (dipperRef.current) dipperRef.current.rotation.x = joints.dipperPitch;
     if (bucketRef.current) bucketRef.current.rotation.x = joints.bucketPitch;
 
-    // Evaluate digging / unloading zones using world-space bucket tip position
     if (isPlaying && bucketTipRef.current) {
       bucketTipRef.current.getWorldPosition(_bucketWorldPos);
-      diggingSystemRef.current.update(_bucketWorldPos, joints.isBucketClosed);
+      diggingSystemRef.current.update(_bucketWorldPos, joints.isBucketClosed, delta);
     }
   });
 
@@ -63,13 +83,13 @@ export function Excavator({ previewMode = false }) {
     <group name="ExcavatorRoot" position={[0, 0, 0]}>
       <ExcavatorTracks />
       <group ref={turretRef} name="ExcavatorTurretPivot">
-        <ExcavatorBody>
+        <ExcavatorBody active={previewMode || gameState === GAME_STATES.PLAYING}>
           <Boom ref={boomRef}>
             <Dipper ref={dipperRef}>
               <Bucket
                 ref={bucketRef}
                 bucketTipRef={bucketTipRef}
-                hasSoil={bucketLoad > 0}
+                bucketFill={previewMode ? 50 : bucketFill}
               />
             </Dipper>
           </Boom>

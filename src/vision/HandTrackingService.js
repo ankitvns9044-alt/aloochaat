@@ -376,8 +376,8 @@ class HandTrackingService {
       let nowMs = Math.max(this.lastTimestampMs + 1, perfNow);
       this.lastTimestampMs = nowMs;
 
-      const { sensitivity, deadZone } = useControlStore.getState();
-      this.processor.setConfig({ sensitivity, deadZone });
+      const { sensitivity, deadZone, neutralPalmScale } = useControlStore.getState();
+      this.processor.setConfig({ sensitivity, deadZone, neutralPalmScale });
 
       this.isDetecting = true;
       let result = null;

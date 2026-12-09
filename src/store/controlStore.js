@@ -22,6 +22,14 @@ export const liveControlBuffer = {
   detectedHands: 0,
   landmarkCount: 0,
   timestamp: 0,
+  // Keyboard fallback & calibration rig test overrides
+  keyboard: {
+    turret: 0,
+    boom: 0,
+    dipper: 0,
+    bucketClosed: false,
+    active: false,
+  },
 };
 
 const hasMediaDevices =
@@ -47,6 +55,7 @@ export const useControlStore = create((set) => ({
   isOpenPalm: false,
   confidence: 0,
   normalizedPos: { x: 0, y: 0 },
+  palmScale: 0,
 
   // Diagnostic telemetry (updated at low frequency)
   diagnostics: {
@@ -64,10 +73,15 @@ export const useControlStore = create((set) => ({
   },
 
   // Calibration & tuning parameters
-  sensitivity: 1.0,
+  sensitivity: 1.1,
   deadZone: 0.12,
-  pinchThresholdClose: 0.055,
-  pinchThresholdOpen: 0.078,
+  neutralPalmScale: 0.22,
+  calibrationSteps: {
+    handDetected: false,
+    boomTested: false,
+    swingTested: false,
+    pinchTested: false,
+  },
   calibrationVerified: false,
 
   setCameraStatus: (partial) => set(partial),
@@ -79,20 +93,54 @@ export const useControlStore = create((set) => ({
     })),
 
   updateTrackingSnapshot: (snapshot) =>
+    set((state) => {
+      const steps = { ...state.calibrationSteps };
+      if (snapshot.isTracking) {
+        steps.handDetected = true;
+        if (Math.abs(snapshot.y) > 0.22) steps.boomTested = true;
+        if (Math.abs(snapshot.x) > 0.22) steps.swingTested = true;
+        if (snapshot.bucketClosed) steps.pinchTested = true;
+      }
+      const verified =
+        state.calibrationVerified ||
+        (steps.handDetected && steps.boomTested && steps.swingTested && steps.pinchTested);
+
+      return {
+        isTracking: snapshot.isTracking,
+        hadTrackingOnce: state.hadTrackingOnce || snapshot.isTracking,
+        handTooFar: snapshot.isTracking && snapshot.palmScale < 0.11,
+        gesture: snapshot.gesture,
+        isPinching: snapshot.bucketClosed,
+        isOpenPalm: snapshot.isOpenPalm,
+        confidence: snapshot.confidence,
+        normalizedPos: { x: snapshot.x, y: snapshot.y },
+        palmScale: snapshot.palmScale,
+        calibrationSteps: steps,
+        calibrationVerified: verified,
+      };
+    }),
+
+  captureNeutralDepth: () =>
     set((state) => ({
-      isTracking: snapshot.isTracking,
-      hadTrackingOnce: state.hadTrackingOnce || snapshot.isTracking,
-      handTooFar: snapshot.isTracking && snapshot.palmScale < 0.12,
-      gesture: snapshot.gesture,
-      isPinching: snapshot.bucketClosed,
-      isOpenPalm: snapshot.isOpenPalm,
-      confidence: snapshot.confidence,
-      normalizedPos: { x: snapshot.x, y: snapshot.y },
+      neutralPalmScale:
+        liveControlBuffer.palmScale > 0.08 ? liveControlBuffer.palmScale : state.neutralPalmScale,
     })),
+
+  resetCalibrationSteps: () =>
+    set({
+      calibrationSteps: {
+        handDetected: false,
+        boomTested: false,
+        swingTested: false,
+        pinchTested: false,
+      },
+      calibrationVerified: false,
+    }),
 
   setCalibrationVerified: (verified) => set({ calibrationVerified: verified }),
   setSensitivity: (sensitivity) => set({ sensitivity }),
   setDeadZone: (deadZone) => set({ deadZone }),
+  setKeyboardBucketClosed: (bucketClosed) => set({ isPinching: bucketClosed }),
 
   resetTracking: () => {
     liveControlBuffer.x = 0;
@@ -118,6 +166,7 @@ export const useControlStore = create((set) => ({
       isOpenPalm: false,
       confidence: 0,
       normalizedPos: { x: 0, y: 0 },
+      palmScale: 0,
     });
   },
 }));

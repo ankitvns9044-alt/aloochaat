@@ -19,17 +19,21 @@ export const LANDMARK = {
 };
 
 /**
- * Detects pinch (with hysteresis) and open-palm neutral pose from 21 hand landmarks.
+ * Detects pinch (with hysteresis + temporal debounce) and wide open-palm neutral pose
+ * from 21 MediaPipe hand landmarks.
  */
 export class GestureDetector {
-  constructor({ closeRatio = 0.38, openRatio = 0.52 } = {}) {
+  constructor({ closeRatio = 0.38, openRatio = 0.55, flipCooldownMs = 110 } = {}) {
     this.closeRatio = closeRatio;
     this.openRatio = openRatio;
+    this.flipCooldownMs = flipCooldownMs;
     this.isPinching = false;
+    this.lastFlipAt = 0;
   }
 
   reset() {
     this.isPinching = false;
+    this.lastFlipAt = 0;
   }
 
   /**
@@ -51,28 +55,48 @@ export class GestureDetector {
     return pinchDist / palmScale;
   }
 
-  isFingerExtended(landmarks, pipIdx, tipIdx) {
+  isFingerExtended(landmarks, pipIdx, tipIdx, factor = 1.13) {
     const wrist = landmarks[LANDMARK.WRIST];
     const pip = landmarks[pipIdx];
     const tip = landmarks[tipIdx];
-    return distance2D(wrist, tip) > distance2D(wrist, pip) * 1.08;
+    return distance2D(wrist, tip) > distance2D(wrist, pip) * factor;
   }
 
-  detect(landmarks, smoothedPinchRatio) {
-    // Hysteresis for pinch state
-    if (!this.isPinching && smoothedPinchRatio < this.closeRatio) {
+  detect(landmarks, smoothedPinchRatio, palmScale = 0.2) {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const canFlip = now - this.lastFlipAt >= this.flipCooldownMs;
+
+    // Hysteresis + debounce prevents accidental bucket opening/closing on jittery frames
+    if (!this.isPinching && smoothedPinchRatio < this.closeRatio && canFlip) {
       this.isPinching = true;
-    } else if (this.isPinching && smoothedPinchRatio > this.openRatio) {
+      this.lastFlipAt = now;
+    } else if (this.isPinching && smoothedPinchRatio > this.openRatio && canFlip) {
       this.isPinching = false;
+      this.lastFlipAt = now;
     }
 
-    const indexExt = this.isFingerExtended(landmarks, LANDMARK.INDEX_PIP, LANDMARK.INDEX_TIP);
-    const middleExt = this.isFingerExtended(landmarks, LANDMARK.MIDDLE_PIP, LANDMARK.MIDDLE_TIP);
-    const ringExt = this.isFingerExtended(landmarks, LANDMARK.RING_PIP, LANDMARK.RING_TIP);
-    const pinkyExt = this.isFingerExtended(landmarks, LANDMARK.PINKY_PIP, LANDMARK.PINKY_TIP);
+    // Wide splayed "STOP" open palm requires all 4 fingers strongly extended,
+    // fingers spread apart, and thumb clearly abducted away from index.
+    const indexExt = this.isFingerExtended(landmarks, LANDMARK.INDEX_PIP, LANDMARK.INDEX_TIP, 1.15);
+    const middleExt = this.isFingerExtended(landmarks, LANDMARK.MIDDLE_PIP, LANDMARK.MIDDLE_TIP, 1.15);
+    const ringExt = this.isFingerExtended(landmarks, LANDMARK.RING_PIP, LANDMARK.RING_TIP, 1.15);
+    const pinkyExt = this.isFingerExtended(landmarks, LANDMARK.PINKY_PIP, LANDMARK.PINKY_TIP, 1.14);
 
-    const extendedCount = [indexExt, middleExt, ringExt, pinkyExt].filter(Boolean).length;
-    const isOpenPalm = !this.isPinching && extendedCount >= 4;
+    const fingerSpread = distance2D(
+      landmarks[LANDMARK.INDEX_TIP],
+      landmarks[LANDMARK.PINKY_TIP]
+    );
+    const isSplayedWide = fingerSpread > Math.max(palmScale, 0.05) * 0.72;
+    const isThumbAbducted = smoothedPinchRatio > 0.78;
+
+    const isOpenPalm =
+      !this.isPinching &&
+      indexExt &&
+      middleExt &&
+      ringExt &&
+      pinkyExt &&
+      isSplayedWide &&
+      isThumbAbducted;
 
     let gesture = GESTURE_TYPES.ACTIVE_CONTROL;
     if (this.isPinching) {

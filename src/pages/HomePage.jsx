@@ -1,91 +1,130 @@
-import React from 'react';
-import { Camera, Hand, Play, ShieldCheck } from 'lucide-react';
+import { useRef } from 'react';
+import { Camera, Gamepad2, Info, Monitor, Play, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { PixelButton, PixelJcbLogo } from '../components/retro/ArcadeComponents';
+import { ArcadeRoomScene } from '../game/room/ArcadeRoomScene';
 import { GAME_STATES } from '../game/gameplay/GameConstants';
-import { GameScene } from '../game/scene/GameScene';
 import { useGameStore } from '../store/gameStore';
 
 export function HomePage() {
+  const overlayRef = useRef(null);
   const setGameState = useGameStore((s) => s.setGameState);
+  const bestScores = useGameStore((s) => s.bestScores);
+  const crtEnabled = useGameStore((s) => s.crtEnabled);
+  const soundEnabled = useGameStore((s) => s.soundEnabled);
+  const toggleCrt = useGameStore((s) => s.toggleCrt);
+  const toggleSound = useGameStore((s) => s.toggleSound);
+
+  const totalBest = Object.values(bestScores).reduce((sum, v) => sum + v, 0);
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      {/* Live 3D Excavator Preview Background */}
-      <div className="absolute inset-0">
-        <GameScene previewMode />
-      </div>
+    <div className="relative w-full h-full overflow-hidden bg-[#3B2214]">
+      {/* Real 3D Voxel Arcade Room + Central 3D CRT TV + Live 3D Construction World */}
+      <ArcadeRoomScene
+        overlayRef={overlayRef}
+        onToggleCrt={toggleCrt}
+        onToggleSound={toggleSound}
+      />
 
-      {/* Gradient Scrim for Readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#141619]/95 via-[#141619]/75 to-transparent pointer-events-none" />
+      {/* Interactive UI Anchored Precisely Inside the 3D CRT TV Screen Bounds */}
+      <div
+        ref={overlayRef}
+        className="pointer-events-none fixed z-20 overflow-hidden flex flex-col items-center justify-between px-2.5 py-1.5 sm:px-5 sm:py-2.5"
+        style={{ left: '16%', top: '12%', width: '68%', height: '66%' }}
+      >
+        {/* Optional CRT Scanlines & Vignette Exclusively Inside the 3D TV Glass */}
+        {crtEnabled && (
+          <>
+            <div className="crt-scanlines absolute inset-0 z-30" />
+            <div className="crt-vignette absolute inset-0 z-30" />
+          </>
+        )}
 
-      {/* Main Content */}
-      <div className="relative z-10 h-full max-w-4xl flex flex-col justify-between p-8 md:p-12">
-        {/* Top Badge */}
-        <div className="flex items-center gap-3">
-          <span className="px-3 py-1 rounded-md bg-jcb-yellow text-black font-mono font-bold text-xs tracking-wider">
-            PS1 • SENSOR PLAYGROUND
-          </span>
-          <span className="text-xs font-mono text-gray-300">
-            YOUR HAND IS THE CONTROLLER
-          </span>
-        </div>
-
-        {/* Hero Title & CTA */}
-        <div className="space-y-6 max-w-xl">
-          <div>
-            <h1 className="text-5xl md:text-6xl font-black tracking-tight text-white">
-              JCB <span className="text-jcb-yellow">DIGGER</span>
-            </h1>
-            <p className="mt-3 text-base md:text-lg text-gray-300 leading-relaxed">
-              Hand-Controlled 3D Construction Simulator. Operate an articulated excavator in
-              real time using only your webcam and natural hand gestures.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
+        {/* Top Corner Compact Badges (Hidden on ultra-small mobile TV glass so buttons have generous room) */}
+        <div className="relative z-20 w-full hidden sm:flex items-center justify-between gap-2 text-[10px] font-arcade">
+          <div className="pointer-events-auto flex items-center gap-1">
             <button
-              onClick={() => setGameState(GAME_STATES.CALIBRATION)}
-              className="px-7 py-4 rounded-xl bg-jcb-yellow text-black font-black text-base flex items-center gap-2.5 hover:bg-jcb-amber transition shadow-lg shadow-jcb-yellow/20"
+              type="button"
+              onClick={toggleCrt}
+              title="Toggle CRT Scanlines"
+              className={`px-1.5 py-0.5 border-2 border-[#241A16] font-bold flex items-center gap-1 cursor-pointer ${
+                crtEnabled
+                  ? 'bg-[#39A9F5]/90 text-[#241A16]'
+                  : 'bg-[#50301F]/90 text-[#FFF0C5]'
+              }`}
             >
-              <Play className="w-5 h-5 fill-current" />
-              <span>START GAME</span>
+              <Monitor className="w-2.5 h-2.5" />
+              <span className="hidden md:inline">CRT</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleSound}
+              title="Toggle Arcade Sound"
+              className={`px-1.5 py-0.5 border-2 border-[#241A16] font-bold flex items-center gap-1 cursor-pointer ${
+                soundEnabled
+                  ? 'bg-[#FFC928]/95 text-[#241A16]'
+                  : 'bg-[#50301F]/90 text-[#FFF0C5]'
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-2.5 h-2.5" />
+              ) : (
+                <VolumeX className="w-2.5 h-2.5" />
+              )}
+              <span className="hidden md:inline">{soundEnabled ? 'SFX' : 'MUTE'}</span>
             </button>
           </div>
 
-          {/* How to Play */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div className="hud-panel rounded-xl p-3.5">
-              <Hand className="w-5 h-5 text-jcb-yellow mb-1.5" />
-              <div className="text-xs font-bold text-white">Move Hand</div>
-              <p className="text-[11px] text-gray-400 mt-0.5">
-                Up/Down raises boom. Left/Right swings turret.
-              </p>
-            </div>
-            <div className="hud-panel rounded-xl p-3.5">
-              <Camera className="w-5 h-5 text-jcb-yellow mb-1.5" />
-              <div className="text-xs font-bold text-white">Pinch to Scoop</div>
-              <p className="text-[11px] text-gray-400 mt-0.5">
-                Pinch thumb & index in the soil pile to close bucket.
-              </p>
-            </div>
-            <div className="hud-panel rounded-xl p-3.5">
-              <ShieldCheck className="w-5 h-5 text-emerald-400 mb-1.5" />
-              <div className="text-xs font-bold text-white">Release to Unload</div>
-              <p className="text-[11px] text-gray-400 mt-0.5">
-                Open your pinch over the dump truck to score.
-              </p>
-            </div>
+          <div className="px-2 py-0.5 bg-[#50301F]/90 border-2 border-[#241A16] shadow-[2px_2px_0_#241A16] flex items-center gap-1 text-[#FFF0C5] font-bold">
+            <Trophy className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#FFC928]" />
+            <span>HI {String(totalBest).padStart(5, '0')}</span>
           </div>
         </div>
 
-        {/* Privacy Notice */}
-        <div className="hud-panel rounded-xl px-4 py-3 max-w-xl flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-gray-300 leading-relaxed">
-            <strong className="text-white">Privacy First:</strong> All hand tracking runs 100%
-            locally in your browser via MediaPipe. No webcam frames, landmarks, or recordings
-            are ever uploaded or stored.
-          </p>
+        {/* Upper-Middle Logo + Vertically Stacked 4 Arcade Menu Buttons */}
+        <div className="relative z-20 flex flex-col items-center justify-center text-center my-auto w-full">
+          <PixelJcbLogo tvResponsive />
+
+          <div className="pointer-events-auto mt-1 sm:mt-3.5 w-[64%] max-w-[258px] min-w-[164px] flex flex-col gap-1 sm:gap-2">
+            <PixelButton
+              variant="yellow"
+              onClick={() => setGameState(GAME_STATES.MISSION_SELECT)}
+              className="w-full py-1 sm:py-2.5 text-[10px] sm:text-sm animate-play-cta"
+            >
+              <Play className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
+              <span>PLAY GAME</span>
+            </PixelButton>
+
+            <PixelButton
+              variant="brown"
+              onClick={() => setGameState(GAME_STATES.HOW_TO_PLAY)}
+              className="w-full py-0.5 sm:py-2 text-[9px] sm:text-xs"
+            >
+              <Gamepad2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFF0C5]" />
+              <span>HOW TO PLAY</span>
+            </PixelButton>
+
+            <PixelButton
+              variant="brown"
+              onClick={() => setGameState(GAME_STATES.CALIBRATION)}
+              className="w-full py-0.5 sm:py-2 text-[9px] sm:text-xs"
+            >
+              <Camera className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFF0C5]" />
+              <span>CALIBRATE CAMERA</span>
+            </PixelButton>
+
+            <PixelButton
+              variant="brown"
+              onClick={() => setGameState(GAME_STATES.PRIVACY)}
+              className="w-full py-0.5 sm:py-2 text-[9px] sm:text-xs"
+            >
+              <Info className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFF0C5]" />
+              <span>PRIVACY & INFO</span>
+            </PixelButton>
+          </div>
         </div>
+
+        {/* Bottom Spacer so Left Excavator & Right Dumper + Barriers Stay Uncovered */}
+        <div className="h-0.5 sm:h-3" />
       </div>
     </div>
   );
